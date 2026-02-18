@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <meta charset="UTF-8">
+    <title>Splash Screen</title>
+
+    <script>
+        // Redirect to welcome page after 3 seconds
+        setTimeout(function () {
+            window.location.href = "/welcome";
+        }, 3000);
+    </script>
+
+    <style>
+        body {
+            margin: 0;
+            background: #fff;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            font-family: Arial;
+        }
+
+        .logo {
+            width: 400px;
+            height: auto;
+        }
+
+        h1 {
+            color: #a0004e;
+            margin-top: 20px;
+            text-align: center;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div>
+        <img src="{{ url_for('static', filename='images/logo.jpg') }}" class="logo">
+        <h1>I'M SAFE</h1>
+    </div>
+
+</body>
+
+</html>

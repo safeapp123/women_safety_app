@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <title>Sign Up</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <style>
+        body {
+            background-color: #000;
+            color: white;
+            font-family: sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            /* Changed to min-height for longer forms */
+            margin: 0;
+            padding: 20px;
+            /* Added padding for mobile spacing */
+        }
+
+        .container {
+            width: 400px;
+            /* Slightly wider to accommodate side-by-side fields */
+            text-align: center;
+        }
+
+        .box {
+            background-color: #121212;
+            padding: 30px;
+            border: 1px solid #363636;
+            border-radius: 8px;
+        }
+
+        /* Container for two inputs on one line */
+        .input-row {
+            display: flex;
+            gap: 10px;
+        }
+
+        input {
+            width: 100%;
+            padding: 12px;
+            margin: 5px 0;
+            background: #1c1c1c;
+            border: 1px solid #363636;
+            border-radius: 4px;
+            color: white;
+            box-sizing: border-box;
+        }
+
+        .btn-blue {
+            width: 100%;
+            padding: 10px;
+            background-color: #0095f6;
+            border: none;
+            border-radius: 8px;
+            color: white;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 10px;
+        }
+
+        .login-link {
+            margin-top: 15px;
+            font-size: 14px;
+        }
+
+        .login-link a {
+            color: #0095f6;
+            text-decoration: none;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <div class="box">
+            <h2>Create Account</h2>
+            <form action="/signup" method="POST">
+
+                <div class="input-row">
+                    <input type="text" name="first_name" placeholder="First Name" required>
+                    <input type="text" name="last_name" placeholder="Last Name" required>
+                </div>
+
+                <input type="text" name="username" placeholder="Username" required>
+                <input type="email" name="email" placeholder="Email address" required>
+                <input type="password" name="password" placeholder="Password" required>
+
+                <input type="text" name="address" placeholder="Address" required>
+
+                <div class="input-row">
+                    <input type="text" name="state" placeholder="State" required>
+                    <input type="text" name="country" placeholder="Country" required>
+                </div>
+
+                <button type="submit" class="btn-blue">Sign Up</button>
+            </form>
+            <div class="login-link">
+                Already have an account? <a href="/login">Log in</a>
+            </div>
+        </div>
+    </div>
+</body>
+
+</html>

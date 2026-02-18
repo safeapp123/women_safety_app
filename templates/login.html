@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <title>Login</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <style>
+        body {
+            background-color: #000;
+            color: white;
+            font-family: sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+        }
+
+        .container {
+            width: 350px;
+            text-align: center;
+        }
+
+        .box {
+            background-color: #121212;
+            padding: 30px;
+            border: 1px solid #363636;
+            border-radius: 8px;
+            margin-bottom: 10px;
+        }
+
+        input {
+            width: 100%;
+            padding: 12px;
+            margin: 5px 0;
+            background: #1c1c1c;
+            border: 1px solid #363636;
+            border-radius: 4px;
+            color: white;
+            box-sizing: border-box;
+        }
+
+        .btn-blue {
+            width: 100%;
+            padding: 10px;
+            background-color: #0095f6;
+            border: none;
+            border-radius: 8px;
+            color: white;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 10px;
+        }
+
+        .divider {
+            display: flex;
+            align-items: center;
+            margin: 20px 0;
+            color: #8e8e8e;
+            font-size: 13px;
+            font-weight: bold;
+        }
+
+        .divider::before,
+        .divider::after {
+            content: '';
+            flex: 1;
+            border-bottom: 1px solid #363636;
+        }
+
+        .divider:not(:empty)::before {
+            margin-right: 1.5em;
+        }
+
+        .divider:not(:empty)::after {
+            margin-left: 1.5em;
+        }
+
+        .otp-link {
+            color: #385185;
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: bold;
+            cursor: pointer;
+            background: none;
+            border: none;
+            display: block;
+            width: 100%;
+            margin: 15px 0;
+        }
+
+        .footer-box {
+            background-color: #121212;
+            padding: 20px;
+            border: 1px solid #363636;
+            border-radius: 8px;
+            font-size: 14px;
+        }
+
+        .footer-box a {
+            color: #0095f6;
+            text-decoration: none;
+            font-weight: bold;
+        }
+
+        .error {
+            color: #ed4956;
+            font-size: 14px;
+            margin-top: 10px;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <div class="box">
+            <h2 style="margin-bottom: 20px;">App Login</h2>
+            <input type="text" id="email" placeholder="Phone number, username, or email">
+            <input type="password" id="password" placeholder="Password">
+
+            <button class="btn-blue" onclick="loginPassword()">Log in</button>
+
+            <div class="divider">OR</div>
+
+            <button class="otp-link" onclick="loginOTP()">Log in with OTP</button>
+            <div id="error" class="error"></div>
+        </div>
+        <div class="footer-box">
+            Don't have an account? <a href="/signup">Sign up</a>
+        </div>
+    </div>
+
+    <script>
+        function loginPassword() {
+            fetch("/login_password", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ email: email.value, password: password.value })
+            }).then(r => r.json()).then(d => {
+                if (d.status === "success") window.location.href = "/home";
+                else document.getElementById('error').innerText = d.message;
+            });
+        }
+
+        function loginOTP() {
+            if (!email.value) { alert("Please enter your email first"); return; }
+            fetch("/login_otp", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ email: email.value })
+            }).then(r => r.json()).then(d => {
+                if (d.status === "success") window.location.href = "/otp_verify";
+                else document.getElementById('error').innerText = d.message;
+            });
+        }
+    </script>
+</body>
+
+</html>

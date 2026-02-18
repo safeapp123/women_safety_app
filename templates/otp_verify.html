@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <title>Verify OTP</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <style>
+        body {
+            background-color: #000;
+            color: white;
+            font-family: sans-serif;
+            text-align: center;
+            padding-top: 100px;
+        }
+
+        .box {
+            width: 320px;
+            margin: auto;
+            background: #121212;
+            padding: 30px;
+            border: 1px solid #363636;
+            border-radius: 8px;
+        }
+
+        input {
+            padding: 12px;
+            width: 100%;
+            margin-bottom: 20px;
+            background: #1c1c1c;
+            border: 1px solid #363636;
+            color: white;
+            border-radius: 4px;
+            box-sizing: border-box;
+            text-align: center;
+            font-size: 18px;
+            letter-spacing: 4px;
+        }
+
+        button {
+            background-color: #0095f6;
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 8px;
+            font-weight: bold;
+            cursor: pointer;
+            width: 100%;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="box">
+        <h3>Verify your Email</h3>
+        <p style="font-size: 14px; color: #8e8e8e;">Enter the 6-digit code sent to<br><b>{{ email }}</b></p>
+        <form action="/validate_otp" method="POST">
+            <input type="text" name="otp" placeholder="000000" maxlength="6" required />
+            <button type="submit">Confirm</button>
+        </form>
+    </div>
+</body>
+
+</html>

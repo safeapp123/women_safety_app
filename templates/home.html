@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>AI Safety App - Home</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css"
+    />
+    <style>
+      body {
+        margin: 0;
+        padding-bottom: 70px;
+        font-family: "Segoe UI", Arial, sans-serif;
+        background: #fff5fb;
+        user-select: none;
+        -webkit-user-select: none;
+        overflow-x: hidden; /* Prevent horizontal scroll when menu is hidden */
+      }
+
+      .top-bar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 12px 18px;
+        background: white;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        position: sticky;
+        top: 0;
+        z-index: 100;
+      }
+
+      .top-left {
+        display: flex;
+        align-items: center;
+      }
+
+      .top-left img {
+        height: 30px;
+        margin-right: 10px;
+      }
+
+      .top-icons i {
+        font-size: 20px;
+        margin-left: 15px;
+        color: #666;
+        cursor: pointer;
+      }
+
+      /* --- NEW: SIDEBAR MENU STYLES --- */
+      .side-menu {
+        position: fixed;
+        top: 0;
+        right: -280px; /* Hidden by default */
+        width: 260px;
+        height: 100%;
+        background: white;
+        box-shadow: -5px 0 15px rgba(0,0,0,0.1);
+        z-index: 1001;
+        transition: 0.3s ease-in-out;
+        padding-top: 20px;
+      }
+
+      .side-menu.open {
+        right: 0; /* Slide in */
+      }
+
+      .menu-item {
+        display: flex;
+        align-items: center;
+        padding: 15px 25px;
+        text-decoration: none;
+        color: #333;
+        font-weight: 600;
+        border-bottom: 1px solid #f9f9f9;
+      }
+
+      .menu-item i {
+        margin-right: 15px;
+        color: #d4006c;
+      }
+
+      .logout-btn {
+        color: #ff3b30;
+        border-top: 2px solid #eee;
+        margin-top: 20px;
+      }
+
+      /* --- NEW: NOTIFICATION MODAL --- */
+      .notif-overlay {
+        display: none;
+        position: fixed;
+        top: 0; left: 0;
+        width: 100%; height: 100%;
+        background: rgba(0,0,0,0.4);
+        z-index: 999;
+      }
+
+      .notif-panel {
+        position: absolute;
+        top: 65px;
+        right: 15px;
+        width: 280px;
+        background: white;
+        border-radius: 15px;
+        padding: 15px;
+        box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+      }
+
+      .notif-title {
+        font-weight: bold;
+        color: #d4006c;
+        margin-bottom: 10px;
+        border-bottom: 1px solid #eee;
+        padding-bottom: 5px;
+      }
+
+      .notif-list {
+        font-size: 13px;
+        color: #555;
+        list-style: none;
+        padding: 0;
+        margin: 0;
+      }
+
+      .notif-list li {
+        padding: 8px 0;
+        border-bottom: 1px solid #f1f1f1;
+      }
+
+      /* --- REST OF YOUR ORIGINAL STYLES --- */
+      .sos-wrapper { text-align: center; margin-top: 25px; }
+      .sos-circle {
+        width: 55vw; height: 55vw; max-width: 260px; max-height: 260px;
+        background: radial-gradient(circle, #ff5b8a, #d4006c);
+        border-radius: 50%; margin: auto; display: flex;
+        justify-content: center; align-items: center; color: white;
+        font-size: clamp(24px, 6vw, 40px); font-weight: bold;
+        box-shadow: 0 10px 35px rgba(255, 0, 102, 0.4);
+        cursor: pointer; transition: transform 0.2s, box-shadow 0.2s;
+        position: relative; overflow: hidden; touch-action: manipulation; border: none;
+      }
+      .sos-circle:active { transform: scale(0.95); box-shadow: 0 5px 15px rgba(255, 0, 102, 0.6); }
+      .sos-subtext { font-size: 14px; color: #444; margin-top: 10px; }
+      .info-section { display: flex; justify-content: space-between; padding: 12px; gap: 12px; flex-wrap: wrap; }
+      .info-card { flex: 1; min-width: 140px; padding: 14px; border-radius: 14px; background: #f2e7ff; box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1); }
+      .green { background: #e7ffe8; }
+      .info-title { font-size: 16px; font-weight: bold; display: flex; align-items: center; color: #333; }
+      .info-title i { margin-right: 8px; color: #7b2ff7; }
+      .box { margin: 15px; background: white; padding: 16px; border-radius: 16px; box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1); }
+      .title { font-size: 17px; font-weight: bold; display: flex; align-items: center; margin-bottom: 10px; color: #1b3d6d; }
+      .title i { margin-right: 10px; font-size: 20px; }
+      .dial-item { background: #e9f3ff; padding: 14px; border-radius: 14px; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; text-decoration: none; color: inherit; }
+      .ai-chat-box { background: linear-gradient(135deg, #e0e7ff, #f5f3ff); cursor: pointer; }
+      .bottom-nav { position: fixed; bottom: 0; width: 100%; background: white; display: flex; justify-content: space-around; padding: 10px 0; box-shadow: 0 -2px 6px rgba(0, 0, 0, 0.1); z-index: 100; }
+      .nav-link { text-decoration: none; text-align: center; color: #64748b; font-size: 11px; font-weight: 600; flex: 1; }
+      .nav-link i { font-size: 20px; margin-bottom: 3px; display: block; }
+      .nav-link.active { color: #d4006c; }
+      #fakeCallUI { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: #000; color: white; z-index: 1000; display: none; flex-direction: column; align-items: center; justify-content: space-between; padding: 80px 0; font-family: sans-serif; }
+      .caller-info h1 { margin: 0; font-size: 32px; }
+      .caller-info p { font-size: 18px; color: #aaa; margin-top: 10px; }
+      .call-actions { display: flex; gap: 80px; margin-bottom: 50px; }
+      .call-btn { width: 75px; height: 75px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 28px; cursor: pointer; border: none; }
+      .decline { background: #ff3b30; color: white; }
+      .accept { background: #4cd964; color: white; }
+    </style>
+  </head>
+
+  <body>
+    <div id="notifOverlay" class="notif-overlay" onclick="toggleNotifications()">
+      <div class="notif-panel" onclick="event.stopPropagation()">
+        <div class="notif-title">I'M SAFE Updates</div>
+        <ul class="notif-list">
+          <li>✨ Welcome back! Your safety is our priority.</li>
+          <li>📍 Location tracking is currently active.</li>
+          <li>🔋 Battery level is being monitored.</li>
+          <li>🛡️ Emergency contacts are ready.</li>
+        </ul>
+      </div>
+    </div>
+
+    <div id="sideMenu" class="side-menu">
+      <div style="padding: 20px; text-align: center; border-bottom: 1px solid #eee;">
+        <h3 style="color: #d4006c; margin: 0;">Menu</h3>
+      </div>
+      <a href="/home" class="menu-item"><i class="fas fa-house"></i> Home</a>
+      <a href="/contacts" class="menu-item"><i class="fas fa-address-book"></i> Contacts</a>
+      <a href="/record" class="menu-item"><i class="fas fa-video"></i> Record</a>
+      <a href="/logout" class="menu-item logout-btn"><i class="fas fa-sign-out-alt"></i> Log Out</a>
+    </div>
+
+    <audio id="sirenSound" loop>
+      <source src="https://www.soundjay.com/buttons/sounds/beep-01a.mp3" type="audio/mpeg" />
+    </audio>
+
+    <div id="fakeCallUI">
+      <div class="caller-info" style="text-align: center">
+        <h1>Dad</h1>
+        <p>Mobile</p>
+      </div>
+      <div class="call-actions">
+        <button class="call-btn decline" onclick="endFakeCall()">
+          <i class="fas fa-phone-slash"></i>
+        </button>
+        <button class="call-btn accept" onclick="endFakeCall()">
+          <i class="fas fa-phone"></i>
+        </button>
+      </div>
+    </div>
+
+    <div class="top-bar">
+      <div class="top-left">
+        <img src="{{ url_for('static', filename='images/logo.jpg') }}" alt="logo" />
+        <span style="font-size: 20px; font-weight: bold; color: #d4006c">I'M SAFE</span>
+      </div>
+      <div class="top-icons">
+        <i class="fas fa-bell" onclick="toggleNotifications()"></i> 
+        <i class="fas fa-bars" onclick="toggleMenu()"></i>
+      </div>
+    </div>
+
+    <div class="sos-wrapper">
+      <button class="sos-circle" id="sosButton" onclick="triggerSOSEmergency()">SOS</button>
+      <p class="sos-subtext" id="sosInstruction">Tap SOS for immediate emergency alert and call</p>
+    </div>
+
+    <div class="info-section">
+      <div class="info-card">
+        <div class="info-title"><i class="fas fa-location-dot"></i> Location</div>
+        <p id="liveLocation" style="font-size: 14px; margin-top: 5px">Fetching...</p>
+      </div>
+      <div class="info-card green">
+        <div class="info-title"><i class="fas fa-battery-three-quarters"></i> Battery</div>
+        <p id="batteryPercent" style="font-size: 14px; margin-top: 5px">--%</p>
+      </div>
+    </div>
+
+    <div class="box" style="text-align: center; border-left: 5px solid #7b2ff7">
+      <div class="title" style="justify-content: center"><i class="fas fa-user-secret"></i> Discomfort Tool</div>
+      <p style="font-size: 14px; color: #666">Need an excuse to leave? Launch a fake call.</p>
+      <button onclick="triggerFakeCall()" style="background: #7b2ff7; color: white; border: none; padding: 12px 25px; border-radius: 12px; font-weight: bold; cursor: pointer; width: 100%;">
+        Launch Fake Call (5s delay)
+      </button>
+    </div>
+
+    <div id="timer-section" class="box" style="text-align: center">
+      <div class="title" style="justify-content: center"><i class="fas fa-clock"></i> Safe Arrival Timer</div>
+      <p id="timer-status" style="font-size: 14px; color: #666">Protect yourself when traveling alone.</p>
+      <div id="countdown" style="font-size: 32px; font-weight: bold; color: #d4006c; margin: 10px 0; display: none;">00:00</div>
+      <div id="timer-controls">
+        <select id="minutes-select" style="padding: 12px; border-radius: 12px; border: 1px solid #ddd; margin-bottom: 10px; width: 100%;">
+          <option value="10">10 Mins</option>
+          <option value="30">30 Mins</option>
+          <option value="60">1 Hour</option>
+        </select><br />
+        <button onclick="startSafetyTimer()" style="background: #1570ef; color: white; border: none; padding: 14px 25px; border-radius: 12px; font-weight: bold; cursor: pointer; width: 100%;">
+          Start Safety Watch
+        </button>
+      </div>
+      <button id="checkin-btn" onclick="stopSafetyTimer()" style="display: none; background: #12b76a; color: white; border: none; padding: 14px 30px; border-radius: 12px; font-weight: bold; cursor: pointer; width: 100%;">
+        I am Safe (Check-in)
+      </button>
+    </div>
+
+    <a href="/aichats" style="text-decoration: none; color: inherit">
+      <div class="box ai-chat-box">
+        <div class="title"><i class="fas fa-robot"></i> AI Chat Assistant</div>
+        <p style="font-size: 14px; color: #555">Talk to AI for safety guidance and emergency help.</p>
+      </div>
+    </a>
+
+    <div class="box">
+      <div class="title"><i class="fas fa-phone-volume"></i> Quick Emergency</div>
+      <a href="tel:112" class="dial-item"><div><b>Emergency</b><br />112</div><i class="fas fa-phone"></i></a>
+      <a href="tel:100" class="dial-item"><div><b>Police</b><br />100</div><i class="fas fa-phone"></i></a>
+    </div>
+
+    <div class="bottom-nav">
+      <a href="/home" class="nav-link active"><i class="fas fa-house"></i>Home</a>
+      <a href="/record" class="nav-link"><i class="fas fa-video"></i>Record</a>
+      <a href="/contacts" class="nav-link"><i class="fas fa-address-book"></i>Contacts</a>
+      <a href="/aichats" class="nav-link"><i class="fas fa-comment-dots"></i>AI Chat</a>
+    </div>
+
+    <script>
+      // --- NEW: MENU AND NOTIFICATION LOGIC ---
+      function toggleMenu() {
+        const menu = document.getElementById('sideMenu');
+        menu.classList.toggle('open');
+      }
+
+      function toggleNotifications() {
+        const overlay = document.getElementById('notifOverlay');
+        overlay.style.display = (overlay.style.display === 'block') ? 'none' : 'block';
+      }
+
+      // Close menu if user clicks outside
+      window.onclick = function(event) {
+        const menu = document.getElementById('sideMenu');
+        const notif = document.getElementById('notifOverlay');
+        if (event.target !== document.querySelector('.fa-bars') && !menu.contains(event.target)) {
+          menu.classList.remove('open');
+        }
+      }
+
+      // --- YOUR ORIGINAL LOGIC (UNTOUCHED) ---
+      if (navigator.geolocation) {
+        navigator.geolocation.getCurrentPosition((pos) => {
+          document.getElementById("liveLocation").innerHTML = pos.coords.latitude.toFixed(4) + ", " + pos.coords.longitude.toFixed(4);
+        });
+      }
+
+      navigator.getBattery().then((battery) => {
+        document.getElementById("batteryPercent").innerHTML = Math.round(battery.level * 100) + "%";
+      });
+
+      function speak(text) {
+        const utterance = new SpeechSynthesisUtterance(text);
+        window.speechSynthesis.speak(utterance);
+      }
+
+      async function triggerSOSEmergency() {
+        const emergencyContact = "112";
+        speak("Emergency alert initiated. Calling emergency contact.");
+        document.getElementById("sosInstruction").innerText = "ALERT SENT!";
+        navigator.geolocation.getCurrentPosition(async (pos) => {
+          try {
+            await fetch("/trigger_timer_alert", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ lat: pos.coords.latitude, lon: pos.coords.longitude, type: "SOS_CLICK" }),
+            });
+          } catch (err) { console.error("SOS Data Sync Failed", err); }
+        });
+        window.location.href = "tel:" + emergencyContact;
+      }
+
+      let safetyTimer;
+      let timeLeft;
+      const siren = document.getElementById("sirenSound");
+
+      function startSafetyTimer() {
+        const mins = document.getElementById("minutes-select").value;
+        timeLeft = mins * 60;
+        document.getElementById("timer-controls").style.display = "none";
+        document.getElementById("countdown").style.display = "block";
+        document.getElementById("checkin-btn").style.display = "block";
+        document.getElementById("timer-status").innerText = "Safety watch active!";
+        safetyTimer = setInterval(updateCountdown, 1000);
+      }
+
+      function updateCountdown() {
+        let mins = Math.floor(timeLeft / 60);
+        let secs = timeLeft % 60;
+        document.getElementById("countdown").innerText = `${mins}:${secs < 10 ? "0" : ""}${secs}`;
+        if (timeLeft <= 0) { clearInterval(safetyTimer); triggerTimerEmergency(); }
+        timeLeft--;
+      }
+
+      function stopSafetyTimer() {
+        clearInterval(safetyTimer);
+        siren.pause();
+        alert("Check-in successful!");
+        location.reload();
+      }
+
+      async function triggerTimerEmergency() {
+        document.getElementById("timer-status").innerText = "TIMER EXPIRED!";
+        siren.play();
+        speak("Timer expired. Sending emergency alert.");
+        navigator.geolocation.getCurrentPosition(async (pos) => {
+          await fetch("/trigger_timer_alert", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ lat: pos.coords.latitude, lon: pos.coords.longitude }),
+          });
+        });
+      }
+
+      function triggerFakeCall() {
+        alert("Fake call will start in 5 seconds.");
+        setTimeout(() => { document.getElementById("fakeCallUI").style.display = "flex"; }, 5000);
+      }
+
+      function endFakeCall() { document.getElementById("fakeCallUI").style.display = "none"; }
+    </script>
+  </body>
+</html>

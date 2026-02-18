@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <title>I’m Safe - Record</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #c40069;
+            --accent: #ff2d95;
+            --bg: #f8fafc;
+            --dark: #1e293b;
+            --glass: rgba(255, 255, 255, 0.9);
+        }
+
+        body {
+            margin: 0;
+            padding-bottom: 100px;
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            background: var(--bg);
+            color: var(--dark);
+        }
+
+        /* Professional Top Bar */
+        .top-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 12px 18px;
+            background: white;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+
+        .top-left {
+            display: flex;
+            align-items: center;
+        }
+
+        .top-left img {
+            height: 30px;
+            margin-right: 10px;
+        }
+
+        .top-icons i {
+            font-size: 20px;
+            margin-left: 15px;
+            color: #666;
+            cursor: pointer;
+        }
+
+
+        .top-title {
+            font-size: 22px;
+            font-weight: 800;
+            letter-spacing: -0.5px;
+            color: var(--primary);
+        }
+
+        /* Enhanced Page Header */
+        .page-header {
+            padding: 25px 20px 10px;
+            background: linear-gradient(180deg, #fff 0%, var(--bg) 100%);
+        }
+
+        .page-header h2 {
+            margin: 0;
+            font-size: 24px;
+            font-weight: 700;
+            color: var(--dark);
+        }
+
+        .page-header p {
+            margin: 8px 0 0;
+            color: #64748b;
+            font-size: 15px;
+            line-height: 1.4;
+        }
+
+        /* Modern Card Styling */
+        .card {
+            background: white;
+            padding: 20px;
+            margin: 15px 20px;
+            border-radius: 20px;
+            border: 1px solid rgba(0, 0, 0, 0.03);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.03);
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .history-card {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            text-decoration: none;
+            color: inherit;
+        }
+
+        .history-card:active {
+            transform: scale(0.98);
+        }
+
+        /* Video Preview Area */
+        .video-container {
+            position: relative;
+            margin: 15px 20px;
+            border-radius: 16px;
+            overflow: hidden;
+            background: #000;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.2);
+            border: 3px solid white;
+            display: none;
+        }
+
+        #videoPreview {
+            width: 100%;
+            display: block;
+        }
+
+        /* Mirror front camera only */
+        .mirrored {
+            transform: scaleX(-1);
+        }
+
+        /* Camera Toggle Button */
+        #toggleCamBtn {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            background: rgba(255, 255, 255, 0.2);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            color: white;
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            cursor: pointer;
+            z-index: 10;
+        }
+
+        /* --- GHOST MODE OVERLAY --- */
+        #ghostOverlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: #000;
+            z-index: 9999;
+            display: none;
+        }
+
+        .indicator-container {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            margin-top: 15px;
+        }
+
+        #recordingIndicator {
+            color: #ef4444;
+            font-weight: 700;
+            font-size: 13px;
+            letter-spacing: 1px;
+            animation: blink 1.2s infinite;
+        }
+
+        @keyframes blink {
+            50% {
+                opacity: 0.3;
+            }
+        }
+
+        /* Advanced Recording Button */
+        .record-btn {
+            position: fixed;
+            bottom: 90px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: var(--dark);
+            color: white;
+            padding: 16px 32px;
+            border-radius: 50px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            z-index: 101;
+            transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        .record-btn:active {
+            transform: translateX(-50%) scale(0.95);
+        }
+
+        .record-btn.active {
+            background: var(--primary);
+            box-shadow: 0 10px 30px rgba(196, 0, 105, 0.4);
+        }
+
+        /* Ghost Mode Button (Hidden by default) */
+        #ghostModeBtn {
+            background: #1e293b;
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 12px;
+            font-weight: 600;
+            display: none;
+            align-items: center;
+            gap: 8px;
+            margin: 0 auto 10px;
+            cursor: pointer;
+        }
+
+        /* Bottom Nav UI */
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            width: 100%;
+            background: var(--glass);
+            backdrop-filter: blur(15px);
+            display: flex;
+            justify-content: space-around;
+            padding: 12px 0 25px;
+            box-shadow: 0 -5px 25px rgba(0, 0, 0, 0.05);
+            z-index: 100;
+            border-top: 1px solid rgba(0, 0, 0, 0.05);
+        }
+
+        .nav-link {
+            text-decoration: none;
+            text-align: center;
+            color: #94a3b8;
+            font-size: 11px;
+            font-weight: 600;
+            flex: 1;
+            transition: color 0.3s;
+        }
+
+        .nav-link i {
+            font-size: 22px;
+            margin-bottom: 5px;
+            display: block;
+        }
+
+        .nav-link.active {
+            color: var(--primary);
+        }
+
+        .flex-row {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .text-muted {
+            color: #64748b;
+            font-size: 13px;
+            margin: 2px 0 0;
+        }
+    </style>
+</head>
+
+<body>
+    <div id="ghostOverlay" ontouchstart="handleGhostTap()" onclick="handleGhostTap()"></div>
+
+    <div class="top-bar">
+        <div class="top-left">
+            <img src="{{ url_for('static', filename='images/logo.jpg') }}" alt="logo" />
+            <span style="font-size: 20px; font-weight: bold; color: #d4006c">I'M SAFE</span>
+        </div>
+        <div class="top-icons">
+            <i class="fas fa-bell"></i> <i class="fas fa-bars"></i>
+        </div>
+    </div>
+
+    <div class="page-header">
+        <h2>Anonymous Recording</h2>
+        <p id="status-text">Your guardian in the shadows. Discreetly capture your surroundings for evidence.</p>
+    </div>
+
+    <div class="video-container" id="previewBox">
+        <video id="videoPreview" autoplay muted playsinline></video>
+        <button id="toggleCamBtn" onclick="switchCamera()"><i class="fas fa-camera-rotate"></i></button>
+    </div>
+
+    <button id="ghostModeBtn" onclick="enterGhostMode()">
+        <i class="fas fa-ghost"></i> Ghost Mode
+    </button>
+
+    <div id="recordingIndicator" class="indicator-container" style="display:none;">
+        <i class="fas fa-circle"></i> RECORDING ACTIVE
+    </div>
+
+    <a href="/record_history" class="card history-card">
+        <div class="flex-row">
+            <div style="background: #fff0f6; padding: 12px; border-radius: 12px;">
+                <i class="fas fa-clapperboard" style="font-size: 24px; color: var(--primary);"></i>
+            </div>
+            <div>
+                <b style="font-size: 16px;">Evidence Vault</b>
+                <p class="text-muted">Review your saved safety clips</p>
+            </div>
+        </div>
+        <i class="fas fa-chevron-right" style="color: #cbd5e1;"></i>
+    </a>
+
+    <div class="record-btn" id="recordBtn" onclick="toggleRecording()">
+        <i class="fas fa-video" id="btnIcon"></i>
+        <span id="btnText">Start Recording</span>
+    </div>
+
+    <div class="bottom-nav">
+        <a href="/home" class="nav-link">
+            <i class="fas fa-house"></i>Home
+        </a>
+        <a href="/record" class="nav-link active">
+            <i class="fas fa-video"></i>Record
+        </a>
+        <a href="/contacts" class="nav-link">
+            <i class="fas fa-address-book"></i>Contacts
+        </a>
+        <a href="/aichats" class="nav-link">
+            <i class="fas fa-comment-dots"></i>AI Chat
+        </a>
+    </div>
+
+    <script>
+        let mediaRecorder;
+        let recordedChunks = [];
+        let isRecording = false;
+        let currentFacingMode = "user";
+        let stream = null;
+        let lastTap = 0;
+
+        async function switchCamera() {
+            if (!isRecording) return;
+            if (stream) {
+                stream.getTracks().forEach(track => track.stop());
+            }
+            currentFacingMode = (currentFacingMode === "user") ? "environment" : "user";
+            await startCamera();
+        }
+
+        async function startCamera() {
+            try {
+                const video = document.getElementById('videoPreview');
+                stream = await navigator.mediaDevices.getUserMedia({
+                    video: { facingMode: currentFacingMode },
+                    audio: true
+                });
+                video.srcObject = stream;
+
+                if (currentFacingMode === "user") {
+                    video.classList.add('mirrored');
+                } else {
+                    video.classList.remove('mirrored');
+                }
+                return stream;
+            } catch (err) {
+                alert("Camera/Microphone access required.");
+                console.error(err);
+                return null;
+            }
+        }
+
+        function enterGhostMode() {
+            document.getElementById('ghostOverlay').style.display = 'block';
+            alert("Ghost Mode active. Screen is black, recording continues. DOUBLE-TAP to exit.");
+        }
+
+        function handleGhostTap() {
+            const now = new Date().getTime();
+            if (now - lastTap < 300) {
+                document.getElementById('ghostOverlay').style.display = 'none';
+            }
+            lastTap = now;
+        }
+
+        async function toggleRecording() {
+            const btn = document.getElementById('recordBtn');
+            const btnText = document.getElementById('btnText');
+            const btnIcon = document.getElementById('btnIcon');
+            const previewBox = document.getElementById('previewBox');
+            const indicator = document.getElementById('recordingIndicator');
+            const ghostBtn = document.getElementById('ghostModeBtn');
+
+            if (!isRecording) {
+                const currentStream = await startCamera();
+                if (!currentStream) return;
+
+                previewBox.style.display = "block";
+                indicator.style.display = "flex";
+                ghostBtn.style.display = "flex";
+
+                mediaRecorder = new MediaRecorder(currentStream);
+                mediaRecorder.ondataavailable = (e) => {
+                    if (e.data.size > 0) recordedChunks.push(e.data);
+                };
+
+                mediaRecorder.onstop = uploadRecording;
+
+                mediaRecorder.start();
+                isRecording = true;
+                btnText.innerText = "Stop & Save";
+                btnIcon.className = "fas fa-stop-circle";
+                btn.classList.add('active');
+            } else {
+                mediaRecorder.stop();
+                if (stream) {
+                    stream.getTracks().forEach(track => track.stop());
+                }
+                previewBox.style.display = "none";
+                indicator.style.display = "none";
+                ghostBtn.style.display = "none";
+                document.getElementById('ghostOverlay').style.display = 'none';
+
+                isRecording = false;
+                btnText.innerText = "Start Recording";
+                btnIcon.className = "fas fa-video";
+                btn.classList.remove('active');
+            }
+        }
+
+        async function uploadRecording() {
+            const blob = new Blob(recordedChunks, { type: 'video/webm' });
+            const formData = new FormData();
+            formData.append('video_data', blob);
+
+            try {
+                const response = await fetch('/save_recording', {
+                    method: 'POST',
+                    body: formData
+                });
+
+                if (response.ok) {
+                    alert("Evidence successfully uploaded to secure database.");
+                }
+            } catch (error) {
+                console.error("Upload failed:", error);
+            }
+
+            recordedChunks = [];
+        }
+    </script>
+</body>
+
+</html>

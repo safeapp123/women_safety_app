@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Panel - Emergency Database</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f4f7f6;
+            margin: 0;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: auto;
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+            margin-bottom: 40px;
+        }
+
+        h2 {
+            color: #c40069;
+            border-bottom: 2px solid #f1f1f1;
+            padding-bottom: 10px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+
+        th {
+            background-color: #f8f9fa;
+            color: #333;
+            text-align: left;
+            padding: 15px;
+            border-bottom: 2px solid #dee2e6;
+        }
+
+        td {
+            padding: 15px;
+            border-bottom: 1px solid #eee;
+            color: #555;
+        }
+
+        tr:hover {
+            background-color: #f1f1f1;
+        }
+
+        .play-link {
+            display: inline-block;
+            padding: 8px 16px;
+            background-color: #20c163;
+            color: white;
+            text-decoration: none;
+            border-radius: 6px;
+            font-size: 14px;
+            font-weight: bold;
+        }
+
+        .play-link:hover {
+            background-color: #1a9d50;
+        }
+
+        .no-data {
+            text-align: center;
+            padding: 40px;
+            color: #888;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="container">
+        <h2>Safety App - Admin Recording Database</h2>
+        <p>Confidential emergency recordings and user logs.</p>
+
+        <table>
+            <thead>
+                <tr>
+                    <th>Username</th>
+                    <th>User Email</th>
+                    <th>Date & Time</th>
+                    <th>Evidence</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for rec in recordings %}
+                <tr>
+                    <td><strong>{{ rec.username }}</strong></td>
+                    <td>{{ rec.email }}</td>
+                    <td>{{ rec.timestamp }}</td>
+                    <td>
+                        <a href="{{ url_for('static', filename='recordings/' + rec.file_name) }}" class="play-link"
+                            target="_blank">
+                            ▶️ View Recording
+                        </a>
+                    </td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="4" class="no-data">No emergency recordings found in the database.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <div class="container">
+        <h2>User Emergency Contacts Database</h2>
+        <p>View all trusted guardians added by users.</p>
+
+        <table>
+            <thead>
+                <tr>
+                    <th>User (Owner)</th>
+                    <th>Guardian Name</th>
+                    <th>Phone Number</th>
+                    <th>Relation</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for contact in contacts %}
+                <tr>
+                    <td>{{ contact.user_email }}</td>
+                    <td><strong>{{ contact.name }}</strong></td>
+                    <td>{{ contact.phone }}</td>
+                    <td>{{ contact.relation }}</td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="4" class="no-data">No emergency contacts found in the database.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+</body>
+
+</html>
